@@ -5,9 +5,28 @@
     "data": {
       "commands": [
         {
-          "type": "path",
+          "type": "race",
           "data": {
-            "pathName": "Simple 1 Meter"
+            "commands": [
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Simple 1 Meter"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "Auto Start Shooting"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Auto Stop Shooting"
           }
         }
       ]

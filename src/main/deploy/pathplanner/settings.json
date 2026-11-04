@@ -3,10 +3,13 @@
   "robotLength": 0.85,
   "holonomicMode": true,
   "pathFolders": [
+    "Basic Preload Autos",
     "Intaking Auto Paths",
-    "Basic Preload Autos"
+    "Demo"
   ],
-  "autoFolders": [],
+  "autoFolders": [
+    "Demo"
+  ],
   "defaultMaxVel": 4.0,
   "defaultMaxAccel": 3.0,
   "defaultMaxAngVel": 360.0,

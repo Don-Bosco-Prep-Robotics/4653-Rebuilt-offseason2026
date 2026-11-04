@@ -21,6 +21,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -65,8 +66,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
         //       getName(),
         //       new ControlConstants().withPID(4, 0, 0))))
         .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH))
-        .withMaximumChassisSpeed(MetersPerSecond.of(4), DegreesPerSecond.of(360));
-        // .withGyro(() -> Degrees.of(-gyro.getAngle()));
+        .withMaximumChassisSpeed(MetersPerSecond.of(4), DegreesPerSecond.of(360));        // .withGyro(() -> Degrees.of(-gyro.getAngle()));
 
     SwerveParser.parse(new File(Filesystem.getDeployDirectory(), "swerve/base"));
     SwerveDriveDevices devices = SwerveParser.createSwerveDriveDevices(cfg);
@@ -147,6 +147,9 @@ public class SwerveDriveSubsystem extends SubsystemBase
   public Command zeroGyro()
   {
     return runOnce(() -> drive.zeroGyro());
+  }
+  public Command setCenterOfRotation(Translation2d center){
+    return runOnce(() -> drive.getConfig().withCenterOfRotation(center));
   }
 
   @Override
