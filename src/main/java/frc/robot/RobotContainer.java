@@ -76,7 +76,7 @@ public class RobotContainer {
       superstructure.setGoal(Goal.SCORING));
     NamedCommands.registerCommand(
       "Auto Stop Shooting", 
-      superstructure.setGoal(Goal.SCORING));
+      superstructure.setGoal(Goal.IDLE));
     NamedCommands.registerCommand(
         "Auto Intake", 
         Commands.sequence(
