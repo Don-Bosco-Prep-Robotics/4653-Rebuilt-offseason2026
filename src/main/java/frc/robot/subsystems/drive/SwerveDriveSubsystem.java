@@ -1,11 +1,15 @@
 package frc.robot.subsystems.drive;
 
 import static edu.wpi.first.units.Units.DegreesPerSecond;
+import static edu.wpi.first.units.Units.Meter;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.function.DoubleSupplier;
+
+import javax.sound.sampled.Control;
 
 import org.json.simple.parser.ParseException;
 
@@ -17,6 +21,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -24,6 +29,10 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.utils.LoggedTunableNumber;
+import frc.robot.utils.TunableControls;
+import frc.robot.utils.TunableControls.ControlConstants;
+import frc.robot.utils.TunableControls.TunableControlConstants;
 import swervelib.parser.SwerveParser;
 import swervelib.parser.SwerveParser.SwerveDriveDevices;
 import yams.mechanisms.config.SwerveDriveConfig;
@@ -36,6 +45,12 @@ public class SwerveDriveSubsystem extends SubsystemBase
 {
 
   private SwerveDrive drive;  
+  private LoggedTunableNumber translationP = new LoggedTunableNumber("/swerve/translation/P", 4);
+  private LoggedTunableNumber translationI = new LoggedTunableNumber("/swerve/translation/I", 0);
+  private LoggedTunableNumber translationD = new LoggedTunableNumber("/swerve/translation/D", 0);
+  private LoggedTunableNumber rotationP = new LoggedTunableNumber("/swerve/rotation/P", 4);
+  private LoggedTunableNumber rotationI = new LoggedTunableNumber("/swerve/rotation/I", 0);
+  private LoggedTunableNumber rotationD = new LoggedTunableNumber("/swerve/rotation/D", 0);
 
   public SwerveDriveSubsystem()
   {
@@ -43,11 +58,15 @@ public class SwerveDriveSubsystem extends SubsystemBase
     var cfg = new SwerveDriveConfig()
         .withStartingPose(Pose2d.kZero)
         .withSubsystem(this)
-        .withTranslationController(new PIDController(4, 0, 0))
-        .withRotationController(new PIDController(1, 0, 0))
+        .withTranslationController(new PIDController(translationP.getAsDouble(), translationI.getAsDouble(), translationD.getAsDouble()))
+        .withRotationController(new PIDController(rotationP.getAsDouble(), rotationI.getAsDouble(), rotationD.getAsDouble()))
+        // .withTranslationController(
+        //   new TunableControls.TunablePIDController(
+        //     new TunableControlConstants(
+        //       getName(),
+        //       new ControlConstants().withPID(4, 0, 0))))
         .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH))
-        .withMaximumChassisSpeed(MetersPerSecond.of(10), DegreesPerSecond.of(360));
-        // .withGyro(() -> Degrees.of(-gyro.getAngle()));
+        .withMaximumChassisSpeed(MetersPerSecond.of(4), DegreesPerSecond.of(360));        // .withGyro(() -> Degrees.of(-gyro.getAngle()));
 
     SwerveParser.parse(new File(Filesystem.getDeployDirectory(), "swerve/base"));
     SwerveDriveDevices devices = SwerveParser.createSwerveDriveDevices(cfg);
@@ -102,7 +121,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
 
     return new SwerveInputStream(drive, xInv, yInv, rotInv)
     .withDeadband(0.05)
-    .withMaximumLinearVelocity(MetersPerSecond.of(5))
+    .withMaximumLinearVelocity(MetersPerSecond.of(4))
     .withMaximumAngularVelocity(DegreesPerSecond.of(360));
   }
 
@@ -114,16 +133,34 @@ public class SwerveDriveSubsystem extends SubsystemBase
   public Command driveFieldRelative(SwerveInputStream stream){
     return run(() -> drive.setFieldRelativeChassisSpeeds(stream.get())).withName("Drive Field Relative");
   }
+  public Command tuningDrive(){
+    return run(() -> drive.setRobotRelativeChassisSpeeds(
+      new ChassisSpeeds(
+        MetersPerSecond.of(1), 
+        MetersPerSecond.of(0), 
+        RotationsPerSecond.of(0)
+      )
+    ));
+  }
 
   /** Zero the gyro heading. Bind this to a button combo for field recovery. */
   public Command zeroGyro()
   {
     return runOnce(() -> drive.zeroGyro());
   }
+  public Command setCenterOfRotation(Translation2d center){
+    return runOnce(() -> drive.getConfig().withCenterOfRotation(center));
+  }
 
   @Override
   public void periodic() {
     drive.updateTelemetry();
+    if(translationP.hasChanged(translationP.hashCode()) || translationD.hasChanged(translationD.hashCode()) || translationI.hasChanged(translationI.hashCode())
+      || rotationP.hasChanged(rotationP.hashCode()) || rotationI.hasChanged(rotationI.hashCode()) || rotationD.hasChanged(rotationD.hashCode())
+    ){
+      drive.setTranslationPID(new PIDController(translationP.getAsDouble(), translationI.getAsDouble(), translationD.getAsDouble()));
+      drive.setRotationPID(new PIDController(rotationP.getAsDouble(), rotationI.getAsDouble(), rotationD.getAsDouble()));
+    }
   }
 
   @Override
