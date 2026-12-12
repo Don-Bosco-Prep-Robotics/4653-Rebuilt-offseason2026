@@ -72,6 +72,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
     SwerveDriveDevices devices = SwerveParser.createSwerveDriveDevices(cfg);
     drive = devices.swerveDrive();
 
+
     try {
       setupPathPlanner();
     } catch (IOException | ParseException e) {
@@ -150,6 +151,9 @@ public class SwerveDriveSubsystem extends SubsystemBase
   }
   public Command setCenterOfRotation(Translation2d center){
     return runOnce(() -> drive.getConfig().withCenterOfRotation(center));
+  }
+  public void addVisionEstimate(Pose2d pose, double timestamp){
+    drive.addVisionMeasurement(pose, timestamp);
   }
 
   @Override
