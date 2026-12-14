@@ -11,6 +11,8 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.Intake.IntakeGoal;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.Superstructure.Goal;
+import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionIOLimelight;
 import yams.mechanisms.swerve.utility.SwerveInputStream;
 import frc.robot.subsystems.shooter.Flywheel;
 
@@ -39,6 +41,7 @@ public class RobotContainer {
   private final SwerveDriveSubsystem swerve = new SwerveDriveSubsystem();
   private final Intake intake = new Intake();
   private final Indexer indexer = new Indexer();
+  private final Vision  vision = new Vision(new VisionIOLimelight(), swerve::addVisionEstimate);
   // private final Superstructure superstructure = new Superstructure(
   //   new FlyWheel(ShooterConstants.flywheelLeftConfig, ShooterConstants.flywheelLeftSmartSpark),
   //   new FlyWheel(ShooterConstants.flywheelRightConfig, ShooterConstants.flywheelRightSmartSpark),

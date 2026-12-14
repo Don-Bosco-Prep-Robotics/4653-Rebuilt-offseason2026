@@ -1,5 +1,6 @@
 package frc.robot.subsystems.drive;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.Meter;
 import static edu.wpi.first.units.Units.MetersPerSecond;
@@ -25,10 +26,12 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.utils.LimelightHelpers;
 import frc.robot.utils.LoggedTunableNumber;
 import frc.robot.utils.TunableControls;
 import frc.robot.utils.TunableControls.ControlConstants;
@@ -56,7 +59,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
   {
     SmartDashboard.putData(this);
     var cfg = new SwerveDriveConfig()
-        .withStartingPose(Pose2d.kZero)
+        // .withStartingPose(Pose2d.kZero)
         .withSubsystem(this)
         .withTranslationController(new PIDController(translationP.getAsDouble(), translationI.getAsDouble(), translationD.getAsDouble()))
         .withRotationController(new PIDController(rotationP.getAsDouble(), rotationI.getAsDouble(), rotationD.getAsDouble()))
@@ -128,7 +131,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
 
   public Command drive(SwerveInputStream stream)
   {
-    return drive.drive(() -> ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroAngle())));
+    return drive.drive(() -> ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroRotation3d().getAngle())));
     // return drive.drive(stream);
   }
   public Command driveFieldRelative(SwerveInputStream stream){
@@ -158,6 +161,19 @@ public class SwerveDriveSubsystem extends SubsystemBase
 
   @Override
   public void periodic() {
+    // double latencySeconds = (LimelightHelpers.getLatency_Pipeline("limelight") + LimelightHelpers.getLatency_Capture("limelight")) / 1000.0;
+    // double timestamp = Timer.getFPGATimestamp() - latencySeconds;
+    // drive.addVisionMeasurement(
+    //   LimelightHelpers.getBotPose2d_wpiBlue("limelight"), 
+    //   timestamp);
+    LimelightHelpers.SetRobotOrientation(
+      "limelight", 
+      drive.getGyroRotation3d().getMeasureZ().in(Degrees), 
+      0,
+       0, 
+      0, 
+      0, 
+      0);
     drive.updateTelemetry();
     if(translationP.hasChanged(translationP.hashCode()) || translationD.hasChanged(translationD.hashCode()) || translationI.hasChanged(translationI.hashCode())
       || rotationP.hasChanged(rotationP.hashCode()) || rotationI.hasChanged(rotationI.hashCode()) || rotationD.hasChanged(rotationD.hashCode())
