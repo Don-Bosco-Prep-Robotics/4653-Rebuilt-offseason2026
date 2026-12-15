@@ -134,7 +134,7 @@ public class SwerveDriveSubsystem extends SubsystemBase
 
   public Command drive(SwerveInputStream stream)
   {
-    return drive.drive(() -> ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroRotation3d().getAngle())));
+    return drive.drive(() -> ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroAngle())));
     // return drive.drive(stream);
   }
   public Command driveFieldRelative(SwerveInputStream stream){
@@ -170,8 +170,8 @@ public class SwerveDriveSubsystem extends SubsystemBase
     //   LimelightHelpers.getBotPose2d_wpiBlue("limelight"), 
     //   timestamp);
     LimelightHelpers.SetRobotOrientation(
-      "limelight", 0,
-      // drive.getGyroRotation3d().getMeasureZ().in(Degrees), 
+      "limelight",
+      drive.getGyroAngle().in(Degrees),
       0,
        0, 
       0, 
