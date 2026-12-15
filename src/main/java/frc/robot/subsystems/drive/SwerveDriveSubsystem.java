@@ -2,7 +2,6 @@ package frc.robot.subsystems.drive;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.DegreesPerSecond;
-import static edu.wpi.first.units.Units.Meter;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 
@@ -10,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.function.DoubleSupplier;
 
-import javax.sound.sampled.Control;
 
 import org.json.simple.parser.ParseException;
 
@@ -26,16 +24,11 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.utils.LimelightHelpers;
 import frc.robot.utils.LoggedTunableNumber;
-import frc.robot.utils.TunableControls;
-import frc.robot.utils.TunableControls.ControlConstants;
-import frc.robot.utils.TunableControls.TunableControlConstants;
 import swervelib.parser.SwerveParser;
 import swervelib.parser.SwerveParser.SwerveDriveDevices;
 import yams.mechanisms.config.SwerveDriveConfig;
@@ -115,7 +108,6 @@ public class SwerveDriveSubsystem extends SubsystemBase
                                                     DoubleSupplier rot) {
 
 
-    boolean flipped = DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get() == Alliance.Red;
     DoubleSupplier xInv = () -> -x.getAsDouble();
     DoubleSupplier yInv = () -> -y.getAsDouble();
     DoubleSupplier rotInv = () -> -rot.getAsDouble();
