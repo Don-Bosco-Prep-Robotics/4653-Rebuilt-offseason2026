@@ -2,6 +2,8 @@ package frc.robot.subsystems.vision;
 
 import java.util.function.Consumer;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N1;
@@ -27,6 +29,7 @@ public class Vision extends SubsystemBase{
     @Override
     public void periodic(){
         io.updateInputs(inputs);
+        Logger.recordOutput("Limelight Pose", inputs.visionPose);
         visionConsumer.accept(inputs.visionPose, inputs.timeStamp);
 
     }
