@@ -44,6 +44,7 @@ import yams.mechanisms.swerve.utility.SwerveInputStream;
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity;
 import yams.telemetry.SwerveDriveTelemetryConfig;
 
+
 public class SwerveDriveSubsystem extends SubsystemBase
 {
 
@@ -71,7 +72,9 @@ public class SwerveDriveSubsystem extends SubsystemBase
         .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH))
         .withMaximumChassisSpeed(MetersPerSecond.of(4), DegreesPerSecond.of(360));        // .withGyro(() -> Degrees.of(-gyro.getAngle()));
 
-    SwerveParser.parse(new File(Filesystem.getDeployDirectory(), "swerve/base"));
+    SwerveParser.parse(
+        new File(Filesystem.getDeployDirectory(), "swerve/base")
+    );
     SwerveDriveDevices devices = SwerveParser.createSwerveDriveDevices(cfg);
     drive = devices.swerveDrive();
 
@@ -167,8 +170,8 @@ public class SwerveDriveSubsystem extends SubsystemBase
     //   LimelightHelpers.getBotPose2d_wpiBlue("limelight"), 
     //   timestamp);
     LimelightHelpers.SetRobotOrientation(
-      "limelight", 
-      drive.getGyroRotation3d().getMeasureZ().in(Degrees), 
+      "limelight", 0,
+      // drive.getGyroRotation3d().getMeasureZ().in(Degrees), 
       0,
        0, 
       0, 
